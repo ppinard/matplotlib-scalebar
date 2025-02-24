@@ -81,7 +81,6 @@ class _Dimension(object):
         if index:
             newunits, factor = units_factor[index - 1]
             return base_value / factor, newunits
-
         else:
             return value, units
 
@@ -166,3 +165,26 @@ class AngleDimension(_Dimension):
     def create_label(self, value, latexrepr):
         # Overriden to remove space between value and units.
         return "{}{}".format(value, latexrepr)
+
+
+class AtomicLengthDimension(SILengthDimension):
+    """Dimension for atomic-scale lengths using Angstrom as the base unit."""
+    def __init__(self):
+        super().__init__()
+        latexrepr = "$\\mathrm{\\AA}$"
+        factor = 1e-10
+        
+        self.add_units("angstrom", factor, latexrepr)  # Full name
+        self.add_units("A", factor, latexrepr)  
+        self.add_units("Å", factor, latexrepr)
+
+class AtomicLengthReciprocalDimension(SILengthReciprocalDimension):
+    """Dimension for reciprocal atomic-scale lengths using inverse Angstrom as the base unit."""
+    def __init__(self):
+        super().__init__()
+        latexrepr = "$\\mathrm{\\AA}^{-1}$"
+        factor = 1e10
+        
+        self.add_units("1/angstrom", factor, latexrepr)  # Full name
+        self.add_units("1/A", factor, latexrepr)
+        self.add_units("1/Å", factor, latexrepr)
