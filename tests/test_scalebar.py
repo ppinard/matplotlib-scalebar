@@ -378,7 +378,8 @@ def test_info():
     data = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
     ax.imshow(data)
 
-    scalebar = ScaleBar(0.5)
+    # A distinct frame color lets us measure the drawn box on the Agg canvas.
+    scalebar = ScaleBar(0.5, border_pad=0, frameon=True, box_color="magenta", box_alpha=1)
     ax.add_artist(scalebar)
 
     with pytest.raises(ValueError):
@@ -391,10 +392,15 @@ def test_info():
     assert info.value == pytest.approx(2, 1e-4)
     assert info.units == "dm"
     assert info.scale_text == "2 dm"
-    assert info.window_extent.x0 == pytest.approx(456.5755555555555, 1e-4)
-    assert info.window_extent.y0 == pytest.approx(390.81511111111104, 1e-4)
-    assert info.window_extent.x1 == pytest.approx(511.4111111111111, 1e-4)
-    assert info.window_extent.y1 == pytest.approx(421.01111111111106, 1e-4)
+    assert info.window_extent.p1 == pytest.approx(ax.bbox.p1)
+
+    rgb = np.asarray(fig.canvas.buffer_rgba())[:, :, :3]
+    rows, cols = np.where(np.all(rgb == [255, 0, 255], axis=2))
+    # Image rows start at the top, while window extents start at the bottom.
+    height = rgb.shape[0]
+    rendered = (cols.min(), height - rows.max() - 1, cols.max() + 1, height - rows.min())
+    # Allow for the frame stroke and rounding to whole pixels.
+    assert info.window_extent.extents == pytest.approx(rendered, abs=2)
 
     plt.close()
     del fig
